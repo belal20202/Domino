@@ -1,0 +1,26 @@
+name: Build APK
+on: workflow_dispatch
+env:
+  SERVER_URL: "PUT_SERVER_URL"
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    container: barichello/godot-ci:4.3
+    steps:
+      - uses: actions/checkout@v4
+      - name: Server config
+        run: |
+          url=$(echo "$SERVER_URL" | sed 's#^https://#wss://#')
+          printf 'const SERVER_URL = "%s"\n' "$url" > config.gd
+      - name: Build
+        run: |
+          mkdir -p ~/.local/share/godot/export_templates ~/.config/godot build
+          mv /root/.local/share/godot/export_templates/* ~/.local/share/godot/export_templates/
+          cp -r /root/.config/godot/. ~/.config/godot/
+          godot --headless --import || true
+          godot --headless --export-debug "Android" build/domino.apk
+          test -f build/domino.apk
+      - uses: actions/upload-artifact@v4
+        with:
+          name: domino-apk
+          path: build/domino.apk
