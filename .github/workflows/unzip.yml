@@ -1,0 +1,17 @@
+name: Unzip
+on: workflow_dispatch
+permissions:
+  contents: write
+jobs:
+  unzip:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Unzip and save
+        run: |
+          unzip -o "$(ls *.zip | head -n 1)" -x ".github/*"
+          git config user.name "github-actions"
+          git config user.email "github-actions@users.noreply.github.com"
+          git add -A
+          git commit -m "Unzip game" || echo "nothing new"
+          git push
